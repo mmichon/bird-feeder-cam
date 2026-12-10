@@ -7,9 +7,13 @@ The size and shape are inspired by the Birdbuddy Nook (150 W × 158 D × 177 H m
 | Captures | |
 |---|---|
 | ![Dark-eyed Junco on the perch](photos/capture_junco.jpg) | ![Chestnut-backed Chickadee](photos/capture_chickadee.jpg) |
-| ![Junco, side view](photos/capture_junco_side.jpg) | ![The printed feeder, early test print](photos/feeder_front.jpg) |
+| ![The printed feeder, early test print](photos/feeder_front.jpg) | |
 
-These are untouched 1080p stills from the feeder. The last photo is an early test print: the window there is the older rectangular one with visible infill crosshatch. The current design has a gable window printed walls-only, so it is clear all the way to the roof.
+The top two are untouched 1080p stills from the feeder's camera. The bottom photo is an early test print: the window there is the older rectangular one with visible infill crosshatch. The current design has a gable window printed walls-only, so it is clear all the way to the roof.
+
+The visit gallery the Pi serves, with species filters and clips that play in place:
+
+![Visit gallery](photos/gallery.jpg)
 
 | Assembly | Exploded |
 |---|---|
@@ -115,7 +119,7 @@ The full reference is [`pi/README.md`](pi/README.md). In short:
 3. Put the MQTT credentials in `/etc/birdfeeder/mqtt.env` on the Pi (see "MQTT credentials" in `pi/README.md`). The feeder then appears in Home Assistant as a **Bird Feeder** device on its own; no YAML needed.
 4. Optional: put the Gemini key and email settings in `/etc/birdfeeder/email.env` (`BIRDFEEDER_GEMINI_API_KEY`, `BIRDFEEDER_EMAIL_TO`, `BIRDFEEDER_SMTP_PASSWORD`, optional `BIRDFEEDER_SMTP_USER`) for species ID and the 20:30 daily digest.
 5. Optional: import `pi/ha/visit_notification.yaml` and `pi/ha/offline_alert.yaml` as Home Assistant automations, replacing `notify.mobile_app_YOUR_PHONE` with your notify service.
-6. **Your local birds:** the species-ID prompts in `pi/birdid.py` list San Francisco feeder birds. Change the location and species list to match your area.
+6. **Your local birds:** the full-ID prompt in `pi/birdid.py` lists common West Coast feeder birds as look-alikes to rule out. Edit that list to match your area.
 
 ## Using it
 
@@ -132,7 +136,6 @@ The full reference is [`pi/README.md`](pi/README.md). In short:
 - **Power path:** the 90° USB-C to micro-USB adapter doesn't quite fit the pod as printed, so on my unit the cable feeds the Zero's *data* micro-USB port instead of PWR. That works, but watch Home Assistant's "Under-voltage since boot" sensor. Widening the plug space (`usb_env` in the SCAD) is the proper fix.
 - **Heat:** the Pi runs warm in the sealed pod. Clips pause automatically at 78 °C and resume at 70 °C. In direct summer sun, expect some throttling.
 - **Wi-Fi:** the Zero 2 W is 2.4 GHz only and the pod sits outdoors. Put an access point within reach, or turn the antenna edge of the pod toward the house.
-- **Gemini cost:** every full ID sends several 1536 px frames with thinking enabled. Before the cheap screening pass existed, it spent about $5.70 in a day and a half. Keep an eye on your credit; the feeder raises a Home Assistant alert when it runs out.
 - **Night:** detection is off below 5 lux. The target birds don't feed at night, and IR illuminators would glare off the window.
 
 ## License

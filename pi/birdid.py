@@ -41,8 +41,7 @@ credits_out = False
 CONF_RANK = {"high": 0, "medium": 1, "low": 2}
 
 PROMPT = """These frames come from a motion-triggered camera mounted inside a backyard bird \
-feeder in San Francisco, California, looking out over the seed tray and the perch bar just \
-in front of the lens. They are from one visit, in time order. Colours may be a little off \
+feeder, looking out over the seed tray and the perch bar just in front of the lens. They are from one visit, in time order. Colours may be a little off \
 (older frames show foliage as pink).
 
 Is there a real, live bird in any frame? Ignore people, hands, pets, insects, leaves, \
@@ -51,7 +50,7 @@ shadows, reflections and the feeder itself.
 If there are birds, identify every species present, as specifically as the frames allow. \
 Use the standard AOS English common name (e.g. "Dark-eyed Junco", "Anna's Hummingbird", \
 "White-crowned Sparrow"). If you can only tell the group, give that instead ("sparrow", \
-"hummingbird"). Consider species that are common at San Francisco feeders.
+"hummingbird"). Consider species that are common at backyard feeders.
 
 Reply as JSON only:
 {"bird": true|false,
@@ -61,8 +60,7 @@ Reply as JSON only:
  "note": at most 12 words on what they are doing or a telling field mark (sex/age if clear), or ""}"""
 
 
-ID_PROMPT = """These frames come from one visit to a backyard bird feeder in San Francisco, \
-California, in time order. The camera sits inside the feeder behind a window and looks out over \
+ID_PROMPT = """These frames come from one visit to a backyard bird feeder, in time order. The camera sits inside the feeder behind a window and looks out over \
 the seed tray and a perch bar. The lens is very wide-angle and the bird is only 5-10 cm away, \
 so it looks huge, is often cut off by the frame edge, distorted, motion-blurred, or seen only \
 from behind. Motion blur smears a moving tail or wing into a long streak: never judge tail \
@@ -82,7 +80,7 @@ Work it out before answering:
 reflections and the feeder itself. A blurred shape counts only if it is plainly a bird.
 2. For each, list the field marks you can actually see, frame by frame. Don't infer marks you \
 can't see.
-3. Compare against the species that visit San Francisco backyard feeders, for example: \
+3. Compare against the species that commonly visit backyard feeders, for example: \
 Dark-eyed Junco, White-crowned, Golden-crowned, Song, Fox and House Sparrow, House Finch, \
 Lesser and American Goldfinch, Pine Siskin, Chestnut-backed Chickadee, Bushtit, Oak Titmouse, \
 Red-breasted Nuthatch, California and Spotted Towhee, California Scrub-Jay, Steller's Jay, \
