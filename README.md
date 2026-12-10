@@ -134,3 +134,10 @@ The full reference is [`pi/README.md`](pi/README.md). In short:
 - **Wi-Fi:** the Zero 2 W is 2.4 GHz only and the pod sits outdoors. Put an access point within reach, or turn the antenna edge of the pod toward the house.
 - **Gemini cost:** every full ID sends several 1536 px frames with thinking enabled. Before the cheap screening pass existed, it spent about $5.70 in a day and a half. Keep an eye on your credit; the feeder raises a Home Assistant alert when it runs out.
 - **Night:** detection is off below 5 lux. The target birds don't feed at night, and IR illuminators would glare off the window.
+
+## License
+
+- **Hardware design** (`nook_feeder.scad`, `build.sh`, `stl/`, `render/`, `photos/`): [CC BY-SA 4.0](LICENSE-MODELS). You may share and remix it, including commercially, as long as you credit this project and release your changes under the same license.
+- **Software** (everything in `pi/`): [MIT](LICENSE-CODE).
+
+Copyright © 2026 Michael Michon.
