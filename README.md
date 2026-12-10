@@ -66,12 +66,12 @@ Filament: one spool of opaque PETG or ASA covers the body, roof and small parts.
 |---|---|---|---|
 | 1 | Raspberry Pi Zero 2 W | $15 | No header needed. |
 | 1 | Raspberry Pi Camera Module 3 **Wide** | $35 | Use the Wide (f = 2.75 mm, 102° FOV, focuses from 5 cm). The standard CM3 only focuses from 10 cm, too far for a bird 6 cm away. Avoid the NoIR version: without an IR-cut filter, foliage turns magenta in daylight. |
-| 1 | Pi Zero camera cable, 22-pin → 15-pin, ~50 mm | $3 | The short one. It loops from the camera down and back to the Pi. |
+| 1 | Pi Zero camera cable, 22-pin → 15-pin | included | Comes with the camera. It loops from the camera down and back to the Pi. |
 | 1 | microSD card, 16–32 GB, high endurance | $10 | Raspberry Pi OS Lite (64-bit, Bookworm or later). |
-| 1 | USB-C to USB-C cable, long enough to reach an outlet | $10 | Runs in through the 14 mm hole in the back wall. Use an outdoor-rated extension or a weatherproof outlet box. |
 | 1 | 90° USB-C (female) to micro-USB (male) adapter | $7 | Plugs into the Pi inside the pod. See the power note under [Known issues](#known-issues). |
-| 1 | 5 V / 2.5 A USB power supply | $10 | Any USB-C charger that holds 5 V at 2.5 A or more. |
-| | **Electronics total** | **~$90** | |
+| | **Electronics total** | **~$67** | |
+
+You also need a USB-C cable long enough to reach an outlet and a USB-C charger that holds 5 V at 2.5 A. The cable runs in through the 14 mm hole in the back wall; outdoors, use a weatherproof outlet box.
 
 ### Hardware
 
@@ -90,10 +90,10 @@ Filament: one spool of opaque PETG or ASA covers the body, roof and small parts.
 
 | Build | Est. cost |
 |---|---|
-| Hanging (filament + electronics + screws + hook) | **~$120** |
-| Pole-mounted (adds inserts, M4 screws and the pole) | **~$145** |
+| Hanging (filament + electronics + screws + hook) | **~$100** |
+| Pole-mounted (adds inserts, M4 screws and the pole) | **~$125** |
 
-Not counted: Home Assistant, the MQTT broker and the Gemini API, which you pay for separately if you use them.
+Not counted: the USB-C cable and charger, Home Assistant, the MQTT broker and the Gemini API, which you pay for separately if you use them.
 
 ### Services (optional)
 
