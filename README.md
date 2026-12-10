@@ -7,9 +7,9 @@ The size and shape are inspired by the Birdbuddy Nook (150 W × 158 D × 177 H m
 | Captures | |
 |---|---|
 | ![Dark-eyed Junco on the perch](photos/capture_junco.jpg) | ![Chestnut-backed Chickadee](photos/capture_chickadee.jpg) |
-| ![The printed feeder, early test print](photos/feeder_front.jpg) | |
+| ![The feeder installed outdoors at dusk](photos/feeder_installed.jpg) | |
 
-The top two are untouched 1080p stills from the feeder's camera. The bottom photo is an early test print: the window there is the older rectangular one with visible infill crosshatch. The current design has a gable window printed walls-only, so it is clear all the way to the roof.
+The top two are untouched 1080p stills from the feeder's camera. The bottom photo is the finished feeder hanging outdoors, with the camera pod locked into the clear gable window.
 
 The visit gallery the Pi serves, with species filters and clips that play in place:
 
