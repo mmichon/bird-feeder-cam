@@ -1,5 +1,7 @@
 # Bird Feeder Cam
 
+<p align="center"><img src="photos/feeder_installed.jpg" alt="The feeder installed outdoors at dusk" width="420"></p>
+
 A 3D-printed house-style seed feeder with a Raspberry Pi camera pod that looks out over the perch. It records every bird visit as a still and a short video clip, asks Gemini which species it is, sends a push to your phone through Home Assistant, and emails a daily digest.
 
 The size and shape are inspired by the Birdbuddy Nook (150 W × 158 D × 177 H mm, about 0.9 L of seed). The CAD and the software are written from scratch and are fully parametric.
@@ -7,9 +9,8 @@ The size and shape are inspired by the Birdbuddy Nook (150 W × 158 D × 177 H m
 | Captures | |
 |---|---|
 | ![Dark-eyed Junco on the perch](photos/capture_junco.jpg) | ![Chestnut-backed Chickadee](photos/capture_chickadee.jpg) |
-| ![The feeder installed outdoors at dusk](photos/feeder_installed.jpg) | |
 
-The top two are untouched 1080p stills from the feeder's camera. The bottom photo is the finished feeder hanging outdoors, with the camera pod locked into the clear gable window.
+Untouched 1080p stills from the feeder's camera.
 
 The visit gallery the Pi serves, with species filters and clips that play in place:
 
@@ -42,6 +43,8 @@ The visit gallery the Pi serves, with species filters and clips that play in pla
 
 ## Bill of materials
 
+Prices are rough US retail estimates (December 2026), not quotes. Small parts usually come in packs, so the price shown is for the cheapest pack that covers the build.
+
 ### Printed parts
 
 | Part | STL | Material | Notes |
@@ -55,32 +58,42 @@ The visit gallery the Pi serves, with species filters and clips that play in pla
 | Perch | `nook_perch.stl` | PETG or ASA | Clips onto the tray. |
 | Pole mount (optional) | `nook_polemount.stl` | PETG or ASA | Only if you're not hanging it. |
 
-Filament: one spool of opaque PETG or ASA covers the body, roof and small parts. The window takes about 190 g of clear PETG.
+Filament: one spool of opaque PETG or ASA covers the body, roof and small parts. The window takes about 190 g of clear PETG. **Est. ~$20** in filament, from $20–25 spools (about $15 opaque, $5 clear).
 
 ### Electronics
 
-| Qty | Item | Notes |
-|---|---|---|
-| 1 | Raspberry Pi Zero 2 W | No header needed. |
-| 1 | Raspberry Pi Camera Module 3 **Wide** | Use the Wide (f = 2.75 mm, 102° FOV, focuses from 5 cm). The standard CM3 only focuses from 10 cm, too far for a bird 6 cm away. Avoid the NoIR version: without an IR-cut filter, foliage turns magenta in daylight. |
-| 1 | Pi Zero camera cable, 22-pin → 15-pin, ~50 mm | The short one. It loops from the camera down and back to the Pi. |
-| 1 | microSD card, 16–32 GB, high endurance | Raspberry Pi OS Lite (64-bit, Bookworm or later). |
-| 1 | USB-C to USB-C cable, long enough to reach an outlet | Runs in through the 14 mm hole in the back wall. Use an outdoor-rated extension or a weatherproof outlet box. |
-| 1 | 90° USB-C (female) to micro-USB (male) adapter | Plugs into the Pi inside the pod. See the power note under [Known issues](#known-issues). |
-| 1 | 5 V / 2.5 A USB power supply | The official Pi supply is a good choice. |
+| Qty | Item | Est. price | Notes |
+|---|---|---|---|
+| 1 | Raspberry Pi Zero 2 W | $15 | No header needed. |
+| 1 | Raspberry Pi Camera Module 3 **Wide** | $35 | Use the Wide (f = 2.75 mm, 102° FOV, focuses from 5 cm). The standard CM3 only focuses from 10 cm, too far for a bird 6 cm away. Avoid the NoIR version: without an IR-cut filter, foliage turns magenta in daylight. |
+| 1 | Pi Zero camera cable, 22-pin → 15-pin, ~50 mm | $3 | The short one. It loops from the camera down and back to the Pi. |
+| 1 | microSD card, 16–32 GB, high endurance | $10 | Raspberry Pi OS Lite (64-bit, Bookworm or later). |
+| 1 | USB-C to USB-C cable, long enough to reach an outlet | $10 | Runs in through the 14 mm hole in the back wall. Use an outdoor-rated extension or a weatherproof outlet box. |
+| 1 | 90° USB-C (female) to micro-USB (male) adapter | $7 | Plugs into the Pi inside the pod. See the power note under [Known issues](#known-issues). |
+| 1 | 5 V / 2.5 A USB power supply | $10 | Any USB-C charger that holds 5 V at 2.5 A or more. |
+| | **Electronics total** | **~$90** | |
 
 ### Hardware
 
-| Qty | Item | Where |
-|---|---|---|
-| 4 | M2 × 4–5 mm self-tapping screws | Camera module to the faceplate standoffs. |
-| 3 | M2 × 6 mm countersunk self-tapping screws | Faceplate to the pod. |
-| 4 | M2.5 × 5–6 mm self-tapping screws | Pi to the sled. |
-| 4 | M4 heat-set inserts (5.6 mm hole, 8 mm deep) | Under the body. Pole mount only. |
-| 4 | M4 × 10 mm machine screws | Pole mount to the inserts. |
-| 1 | M4 × 12 mm self-tapping screw | Pole-mount set screw. |
-| 1 | 1" pole (26.2 mm OD) | Pole mount only. |
-| — | Cord or a hook | For hanging from the ridge eyelet. |
+| Qty | Item | Est. price | Where |
+|---|---|---|---|
+| 4 | M2 × 4–5 mm self-tapping screws | $8 (M2/M2.5 self-tapping assortment) | Camera module to the faceplate standoffs. |
+| 3 | M2 × 6 mm countersunk self-tapping screws | (same assortment) | Faceplate to the pod. |
+| 4 | M2.5 × 5–6 mm self-tapping screws | (same assortment) | Pi to the sled. |
+| — | Cord or an S-hook | $3 | For hanging from the ridge eyelet. |
+| 4 | M4 heat-set inserts (5.6 mm hole, 8 mm deep) | $8 (pack) | Under the body. Pole mount only. |
+| 4 | M4 × 10 mm machine screws | $5 (pack of M4 screws) | Pole mount to the inserts. |
+| 1 | M4 × 12 mm self-tapping screw | (same pack) | Pole-mount set screw. |
+| 1 | 1" pole (26.2 mm OD) | $12 | Pole mount only. |
+
+### Estimated total
+
+| Build | Est. cost |
+|---|---|
+| Hanging (filament + electronics + screws + hook) | **~$120** |
+| Pole-mounted (adds inserts, M4 screws and the pole) | **~$145** |
+
+Not counted: Home Assistant, the MQTT broker and the Gemini API, which you pay for separately if you use them.
 
 ### Services (optional)
 
