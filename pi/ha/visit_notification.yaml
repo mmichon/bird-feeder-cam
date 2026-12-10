@@ -1,0 +1,104 @@
+# Home Assistant automations for the feeder's push notifications.
+# Installed in /Volumes/config/automations.yaml as
+# automation.bird_feeder_visit_notification and automation.bird_feeder_visit_details
+# (target notify.YOUR_DEVICES); this generic copy uses a placeholder notify service.
+#
+# 1. "visit notification": pushes as soon as a bird lands. birdcam sends an
+#    "arrival" event ~1-3 s in, once the still is saved, the motion has persisted
+#    and Gemini's quick check saw a bird; the title names it (a "?" means unsure).
+#    The still comes through HA's camera proxy, so the image works off-LAN.
+#    Fallback: if no arrival went out (a bird that landed too quietly), push at
+#    the end of a visit of 3 s or more that didn't hit the 60 s cap.
+#    Only the first visit of each species per day pushes: birdcam sets
+#    "notify" false when every species it names was already seen (medium/high
+#    confidence) earlier today; unnamed birds and failed IDs still push.
+#    The visit fallback also fires when the arrival was silent but the full ID
+#    finds a species new today. At most one push every two minutes.
+#
+# 2. "visit details": when a visit that got a push ends (clip saved, copied to the NUC, and the
+#    bird identified again from the still + clip frames by the stronger model),
+#    the same notification (tag birdfeeder) is replaced silently (passive) with
+#    the final species and the clip attached: long-press it and the video plays.
+#    Buttons open the photo, the clip, or the gallery (every bird visit with its
+#    species, http://homeserver.local:8090/). Clip, photo and gallery are on the home
+#    network only; off-LAN the arrival still and the text still work.
+- alias: Birb - visit notification
+  mode: single
+  max_exceeded: silent
+  triggers:
+    - trigger: state
+      entity_id: event.bird_feeder_visit
+      # Coming back online restores the last event's state; don't re-push it.
+      not_from:
+        - unavailable
+        - unknown
+      not_to:          # going offline isn't an event either
+        - unavailable
+        - unknown
+  variables:
+    a: "{{ trigger.to_state.attributes }}"
+    arrival: "{{ a.event_type == 'arrival' }}"
+    buttons: >-
+      {% set acts = [] %}
+      {% if a.still_url %}{% set acts = acts + [{'action': 'URI', 'title': 'Photo', 'uri': a.still_url}] %}{% endif %}
+      {% if a.clip_url %}{% set acts = acts + [{'action': 'URI', 'title': 'Video', 'uri': a.clip_url}] %}{% endif %}
+      {{ acts + [{'action': 'URI', 'title': 'Gallery', 'uri': a.browse_url}] }}
+  conditions:
+    - condition: template
+      value_template: >-
+        {% set pushed = a.arrival_notified | default(a.arrival_sent | default(false)) %}
+        {{ (a.notify | default(true)) and (arrival or (a.event_type == 'visit'
+                       and not (a.late | default(false))
+                       and not pushed
+                       and (a.duration_s | float(0)) >= 3
+                       and not (a.capped | default(false)))) }}
+  actions:
+    - action: notify.mobile_app_YOUR_PHONE
+      data:
+        title: "{{ a.label | default('Bird', true) }} at Birb"
+        message: >-
+          {% set n = states('sensor.bird_feeder_visits_today') %}
+          {% if arrival %}Landed just now ({{ n }} earlier today){% else %}{{ a.duration_s | round(0) | int }} s visit ({{ n }} today){% endif %}
+        data: >-
+          {% set d = {'url': a.browse_url, 'tag': 'birdfeeder', 'group': 'birdfeeder',
+                      'actions': buttons} %}
+          {% if arrival or not a.clip_url %}{{ dict(d, image='/api/camera_proxy/camera.bird_feeder_last_visit') }}
+          {% else %}{{ dict(d, video=a.clip_url) }}{% endif %}
+    - delay: "00:02:00"   # at most one push every two minutes
+
+- alias: Birb - visit details
+  mode: queued
+  max: 5
+  triggers:
+    - trigger: state
+      entity_id: event.bird_feeder_visit
+      not_from:
+        - unavailable
+        - unknown
+      not_to:
+        - unavailable
+        - unknown
+  variables:
+    a: "{{ trigger.to_state.attributes }}"
+    buttons: >-
+      {% set acts = [] %}
+      {% if a.still_url %}{% set acts = acts + [{'action': 'URI', 'title': 'Photo', 'uri': a.still_url}] %}{% endif %}
+      {% if a.clip_url %}{% set acts = acts + [{'action': 'URI', 'title': 'Video', 'uri': a.clip_url}] %}{% endif %}
+      {{ acts + [{'action': 'URI', 'title': 'Gallery', 'uri': a.browse_url}] }}
+  conditions:
+    - condition: template
+      value_template: >-
+        {{ a.event_type == 'visit'
+           and (a.arrival_notified | default(a.arrival_sent | default(false)))
+           and not (a.late | default(false)) and not (a.capped | default(false)) }}
+  actions:
+    - action: notify.mobile_app_YOUR_PHONE
+      data:
+        title: "{{ a.label | default('Bird', true) }} at Birb"
+        message: >-
+          {{ a.duration_s | round(0) | int }} s visit at {{ as_timestamp(a.start) | timestamp_custom('%-I:%M %p') }}{% if a.note %} · {{ a.note }}{% endif %}
+        data: >-
+          {% set d = {'url': a.browse_url, 'tag': 'birdfeeder', 'group': 'birdfeeder',
+                      'actions': buttons, 'push': {'interruption-level': 'passive'}} %}
+          {% if a.clip_url %}{{ dict(d, video=a.clip_url) }}
+          {% elif a.still_url %}{{ dict(d, image=a.still_url) }}{% else %}{{ d }}{% endif %}

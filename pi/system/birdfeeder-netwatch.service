@@ -1,0 +1,6 @@
+[Unit]
+Description=Bird feeder network heartbeat and Wi-Fi self-heal
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/birdfeeder-netwatch.sh

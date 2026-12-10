@@ -1,0 +1,8 @@
+[Unit]
+Description=Delete bird feeder media older than 60 days
+RequiresMountsFor=/mnt/usbdisk
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/find /mnt/usbdisk/media/birdfeeder -type f -mtime +60 -delete
+ExecStart=/usr/bin/find /mnt/usbdisk/media/birdfeeder -mindepth 1 -type d -empty -delete

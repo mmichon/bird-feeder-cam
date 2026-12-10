@@ -1,0 +1,37 @@
+[Unit]
+Description=Nook bird feeder camera (motion-triggered stills/clips, MQTT to Home Assistant)
+Wants=network-online.target
+After=network-online.target time-sync.target
+# The diag dump uses the camera; let it finish first on boot.
+After=birdfeeder-diag.service
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=birdcam
+Group=birdcam
+SupplementaryGroups=video
+EnvironmentFile=/etc/birdfeeder/mqtt.env
+# Gemini key for the bird check (optional; without it every visit is reported).
+EnvironmentFile=-/etc/birdfeeder/email.env
+ExecStart=/usr/bin/python3 -u /opt/birdcam/birdcam.py
+StateDirectory=birdfeeder
+WatchdogSec=60
+TimeoutStartSec=90
+Restart=always
+# SIGTERM only the main process: an smbclient upload in flight keeps running
+# while birdcam gives it up to 20 s before publishing with local URLs.
+KillMode=mixed
+TimeoutStopSec=45
+RestartSec=10
+Nice=5
+# Light hardening; the camera needs /dev/dma_heap, /dev/media*, /dev/video*.
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

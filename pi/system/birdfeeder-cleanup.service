@@ -1,0 +1,8 @@
+[Unit]
+Description=Bird feeder housekeeping (trim diag.txt, apt cache, old logs)
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/local/sbin/birdfeeder-cleanup.sh
