@@ -1,0 +1,60 @@
+# Home Assistant automation: tell me when the feeder camera drops off, and when
+# it's back. Installed in /Volumes/config/automations.yaml as
+# automation.bird_feeder_offline_alert (target notify.YOUR_DEVICES); this
+# generic copy uses a placeholder notify service.
+#
+# Every birdcam entity follows birdfeeder/availability, which the broker flips
+# to "offline" (MQTT last will) ~90 s after the Pi stops answering - Wi-Fi loss,
+# power cut, crash - or birdcam sets on a clean stop. 15 minutes rides out the
+# netwatch self-heal reboots and deploys; a 45 h outage on 2026-12-06 went
+# unnoticed because nothing watched this.
+alias: Birb - offline alert
+mode: queued
+triggers:
+- trigger: state
+  entity_id: binary_sensor.bird_feeder_motion
+  to: unavailable
+  for: 00:15:00
+  id: offline
+- trigger: state
+  entity_id: binary_sensor.bird_feeder_motion
+  from: unavailable
+  not_to:
+  - unavailable
+  - unknown
+  id: online
+- trigger: state            # visits recorded while offline, reported on reconnect
+  entity_id: event.bird_feeder_visit
+  not_from:
+  - unavailable
+  - unknown
+  not_to:
+  - unavailable
+  - unknown
+  id: backlog
+conditions:
+- condition: template
+  value_template: >-
+    {% if trigger.id == "offline" %}true
+    {% elif trigger.id == "online" %}{{ (now() - trigger.from_state.last_changed).total_seconds() >= 900 }}
+    {% else %}{{ trigger.to_state.attributes.event_type == "backlog" }}{% endif %}
+actions:
+- variables:
+    a: "{{ trigger.to_state.attributes }}"
+- action: notify.mobile_app_YOUR_PHONE
+  data:
+    title: >-
+      {{ {"offline": "Birb is offline", "online": "Birb is back",
+          "backlog": "Birb: visits while offline"}[trigger.id] }}
+    message: >-
+      {% if trigger.id == "offline" %}
+      No contact since {{ as_local(trigger.from_state.last_changed).strftime("%-I:%M %p") }}. It keeps recording; visits are reported when it reconnects.
+      {% elif trigger.id == "online" %}
+      Back after {{ ((now() - trigger.from_state.last_changed).total_seconds() / 3600) | round(1) }} h offline.
+      {% else %}
+      {{ a.count }} visit{{ "s" if a.count != 1 }} recorded {{ as_timestamp(a.first) | timestamp_custom("%a %-I:%M %p") }} – {{ as_timestamp(a.last) | timestamp_custom("%a %-I:%M %p") }}{% if a.species %}: {{ a.species | join(", ") }}{% endif %}.{% if a.dropped %} {{ a.dropped }} more had no bird.{% endif %}
+      {% endif %}
+    data:
+      tag: "birdfeeder-{{ trigger.id }}"
+      group: birdfeeder
+      url: "{{ a.browse_url if trigger.id == 'backlog' else '' }}"

@@ -1,0 +1,90 @@
+# birdcam configuration. Installed to /etc/birdfeeder/birdcam.toml.
+# MQTT credentials live separately in /etc/birdfeeder/mqtt.env (never in git).
+# Any key left out falls back to the default in birdcam.py.
+
+[camera]
+# Full-FOV 2x2-binned sensor mode. Do NOT use 1536x864: that mode is a centre
+# crop and would undo the validated framing (perch 76% down, bird centred).
+sensor_size = [2304, 1296]
+main_size = [1920, 1080]      # clips and stills; H.264 hardware limit is 1080p
+lores_size = [320, 180]       # motion detection only
+fps = 10
+# Focus, in dioptres (1 / metres). The bird's body sits ~60.5 mm from the lens
+# and the perch ~83 mm, so 14 D (~71 mm) splits the difference. Set to "auto"
+# for continuous macro-range autofocus (can hunt on an empty perch).
+focus = 14.0
+jpeg_quality = 85
+# AE bias: "short" favours fast shutter over low gain, so a landing bird isn't
+# blurred in winter/dusk light (normal | short | long).
+exposure_mode = "short"
+
+[motion]
+fps = 5                       # how often the lores frame is examined
+pixel_threshold = 25          # per-pixel luma change (0-255) that counts
+min_area = 0.035              # sway-compensated (1.5.0): empty swaying deck <=3.8%, bird ~5-7%+
+                              # of the frame; wind/cloud/leaf-shadow on the deck peaks ~3-4%
+trigger_frames = 2            # consecutive frames above min_area to start an event
+roi = [0.0, 0.0, 1.0, 1.0]    # x0, y0, x1, y1 as fractions of the frame
+min_lux = 5.0                 # ignore motion below this (night: sensor noise only)
+background_alpha = 0.05       # running-average background update rate
+event_alpha = 0.01            # slower rate during a visit: absorbs sway/drift, holds a still bird ~15-20 s
+warmup = 3.0                  # seconds after start before motion counts (lens/AE settle)
+# Near misses: when motion reaches near_miss x min_area without triggering, a still
+# (near-HHMMSS.jpg) is kept and HA's "Near misses today" counts it - at most one
+# per near_miss_interval seconds. Use them to spot birds the threshold missed.
+near_miss = 0.6
+near_miss_interval = 60
+# min_area, pixel_threshold, trigger_frames and near_miss can also be changed live
+# from Home Assistant (Bird Feeder device, Configuration). An HA value overrides
+# this file and persists in state.json until changed there again.
+
+[event]
+preroll = 3                   # seconds of video kept from before the trigger
+postroll = 5                  # seconds of quiet before an event ends
+max_length = 60               # hard cap on a clip, seconds
+cooldown = 5                  # seconds after an event before another may start
+# A visit that runs to max_length means the scene never went quiet (person,
+# foliage, flicker), not a bird. Back off: busy_cooldown seconds, doubling per
+# consecutive capped visit, up to busy_cooldown_max. A normal visit resets it.
+busy_cooldown = 300
+busy_cooldown_max = 1800
+still_delay = 1.0             # seconds after trigger to grab the still (bird settled)
+arrival_frames = 3            # moving frames (after the trigger) needed before the early "arrival" event
+arrival_window = 5.0          # ...within this many seconds of the trigger, else no arrival (a gust)
+clips = true                  # false = stills only (much cooler, no encoder)
+bitrate = 2000000             # 1080p10 of a mostly static scene; ~0.25 MB/s
+
+[storage]
+media_dir = "/var/lib/birdfeeder/media"
+keep_days = 14
+max_gb = 10.0
+min_free_gb = 2.0
+
+[thermal]
+# Above pause_c clips stop and only stills are kept; resume below resume_c.
+pause_c = 78.0
+resume_c = 70.0
+
+[mqtt]
+# host/user/password come from mqtt.env; these are fallbacks.
+port = 1883
+base_topic = "birdfeeder"
+discovery_prefix = "homeassistant"
+state_interval = 60
+
+[http]
+enabled = true
+port = 8080
+# URL Home Assistant / phones use to fetch clips. IP, not birdfeeder.local: iOS resolves .local only by mDNS, so it fails over Tailscale.
+public_url = "http://birdfeeder.local:8080"
+
+[upload]
+# Copy each visit to the NUC's guest SMB share (4 TB disk), served there at
+# public_url on a wired link. The visit event (and the push) waits for the copy.
+# The Pi keeps its own copy for [storage] keep_days either way.
+enabled = true
+share = "//homeserver.local/media"
+remote_dir = "birdfeeder"
+public_url = "http://homeserver.local:8090"
+timeout = 180                 # seconds per file attempt
+retries = 3

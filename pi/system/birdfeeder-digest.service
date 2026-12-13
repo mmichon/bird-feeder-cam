@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily bird feeder email (visits, stills, clip links)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=birdcam
+EnvironmentFile=/etc/birdfeeder/email.env
+ExecStart=/usr/bin/python3 /opt/birdcam/digest.py
